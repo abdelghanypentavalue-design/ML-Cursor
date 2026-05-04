@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: ml_postgres
+    environment:
+      POSTGRES_DB: ml_system
+      POSTGRES_USER: ml_user
+      POSTGRES_PASSWORD: ml_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      # Runs once on empty volume; creates ml schema + model_results DDL.
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/001-ml-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ml_user -d ml_system"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pg_data:
